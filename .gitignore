@@ -6,3 +6,6 @@ dist/
 coverage/
 .DS_Store
 *.log
+
+# Google Apps Script local credentials/config (never commit)
+apps-script/.clasp.json
