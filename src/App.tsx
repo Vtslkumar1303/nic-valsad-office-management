@@ -17,7 +17,7 @@ type Module = {
 
 const modules: Module[] = [
   {
-    name: "RFMS Query Management", short: "RFMS Queries", description: "Track RFMS queries using the headings in the master workbook.", icon: ClipboardList,
+    name: "RFMS Query Management", short: "RFMS Queries", description: "123 synthetic technical-support records for a public interface demonstration.", icon: ClipboardList,
     fields: [
       {key:"reportedDate",label:"Reported Date",placeholder:"",type:"date"},
       {key:"project",label:"Project",placeholder:"Project name",options:["iORA","RO Diary","WebBhulekh/e-Dhara","e-DharaDocs","AnyRoR","RO Diary","iRCMS ","iiLMS","RCMS","Sparrow / VPN Services ","PDS/iPDS/FPS/Efps","SSO","Valsad NIC Website","eMail Services","PG Portal","eSign","Digital Gujarat","eForms","IVFRT VPN Token"]},
@@ -132,6 +132,41 @@ const navItems = [
   { label:"Settings", icon:Settings }
 ];
 
+
+const rfmsDemoRecords: Row[] = (() => {
+  const statusGroups = [
+    ...Array(73).fill("Resolved"),
+    ...Array(20).fill("Pending at the Concerned Department"),
+    ...Array(14).fill("Technical Guidance Given"),
+    ...Array(6).fill("Pending at NIC State"),
+    ...Array(4).fill("Pending at District NIC"),
+    ...Array(3).fill("Pending at SMC"),
+    "Resolved but RFMS Query Response Pending at NIC State",
+    "",
+    ""
+  ];
+  return statusGroups.map((status, index) => {
+    const day = String((index % 28) + 1).padStart(2, "0");
+    const month = index % 2 === 0 ? "11" : "10";
+    const date = `2026-${month}-${day}`;
+    return {
+      reportedDate: date,
+      project: `Demo Portal ${String.fromCharCode(65 + (index % 4))}`,
+      queryReportedByOffice: `Demo Reporting Unit ${String((index % 12) + 1).padStart(2, "0")}`,
+      rfmsNo: `DEMO-RFMS-${String(index + 1).padStart(3, "0")}`,
+      description: "Synthetic demonstration: a generic technical-support issue is logged for workflow testing. No real system, office or user details.",
+      status,
+      media: ["Email", "WhatsApp", "Both"][index % 3],
+      remarks: "Synthetic demo record; no operational remarks.",
+      followupHistory: "Demonstration follow-up entry only.",
+      diaRemarks: "For interface testing only.",
+      lastFollowupDate: date,
+      nextActionDueDate: `2026-12-${String((index % 28) + 1).padStart(2, "0")}`,
+      followupAgingAlert: "Demo status"
+    };
+  });
+})();
+
 const initialRecords: Record<string, Row[]> = Object.fromEntries(modules.map(m => [m.name,[]]));
 
 function Status({value}:{value?:string}) {
@@ -217,7 +252,7 @@ export default function App() {
             nextRevisions[name]=saved.revision;
             if(saved.revision>0 || saved.records.length>0) merged[name]=saved.records;
           });
-          setWorkbookSheets(sheets);setRecords(merged);setRevisions(nextRevisions);
+          // Public RFMS preview is always synthetic; never expose workbook or saved RFMS records.\n          merged["RFMS Query Management"]=rfmsDemoRecords;\n          setWorkbookSheets({});setRecords(merged);setRevisions(nextRevisions);
           setSelectedSheet(Object.keys(sheets)[0]||"");setWorkbookLoading(false);
         }
       } catch(error){if(!cancelled){setWorkbookError(error instanceof Error?error.message:"Unable to load workbook");setWorkbookLoading(false);}}
@@ -306,7 +341,7 @@ export default function App() {
     </aside>
 
     <main className="main">
-      <header className="topbar"><button className="menu-button" onClick={()=>setMobileOpen(true)} aria-label="Open menu"><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><span className="environment"><i/> WORKBOOK IMPORT</span><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="top-avatar">AD</div></div></header>
+      <header className="topbar"><button className="menu-button" onClick={()=>setMobileOpen(true)} aria-label="Open menu"><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><span className="environment"><i/> DEMO DATASET</span><button className="icon-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="top-avatar">AD</div></div></header>
       <section className="content">
         {active==="Overview"||active==="All modules" ? <>
           <div className="welcome-row"><div><div className="eyebrow">DISTRICT INFORMATICS OFFICE</div><h1>{active==="Overview"?"Office overview":"All office modules"}</h1><p>One workspace for coordinating district-level e-Governance operations. Open Master Workbook to view the imported source records.</p></div><div className="date-chip"><CalendarDays size={16}/>{new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</div></div>
