@@ -214,7 +214,7 @@ export default function App() {
     let cancelled=false;
     (async()=>{
       try {
-        const sheets = await requestHost<Record<string,(string|number|boolean)[][]>>({method:"getWorkbookData"});
+        const sheets: Record<string,(string|number|boolean)[][]> = {}; // Public preview does not fetch the source workbook.
         const asText=(v:unknown)=>String(v??"").trim();
         const findHeader=(name:string,needle:string)=>{const data=sheets[name]||[];return data.findIndex(row=>row.some(cell=>asText(cell).toLowerCase()===needle.toLowerCase()));};
         const fromHeader=(name:string,headerNeedle:string,keys:string[],offset=0,filter?:(row:(string|number|boolean)[])=>boolean)=>{
@@ -242,7 +242,7 @@ export default function App() {
         imported["ICT Asset Management"]=(sheets["NIC Valsad Stock"]||[]).filter(row=>row.some(v=>asText(v)!=="")).map(row=>({register:asText(row[0]),source:asText(row[1])}));
         imported["GoG Projects"]=(sheets["GoG Projects"]||[]).filter(row=>row.some(v=>asText(v)!=="")).map(row=>({reference:row.map(asText).filter(Boolean).join(" | ")}));
         if(!cancelled){
-          const loaded = await Promise.all(modules.filter(mod => mod.name !== "Reports & Dashboard").map(async mod => {
+          const loaded = await Promise.all(modules.filter(mod => mod.name !== "Reports & Dashboard" && mod.name !== "RFMS Query Management").map(async mod => {
             const saved = await requestHost<{records:Row[];revision:number}>({method:"loadModuleData",moduleName:mod.name});
             return [mod.name,saved] as const;
           }));
