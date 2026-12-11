@@ -247,7 +247,7 @@ export default function App() {
               const saved = await requestHost<{records:Row[];revision:number}>({method:"loadModuleData",moduleName:mod.name});
               return [mod.name,saved] as const;
             } catch {
-              return [mod.name,{records:[],revision:0}] as const;
+              return [mod.name,{records:[] as Row[],revision:0}] as const;
             }
           }));
           const merged:Record<string,Row[]> = {...imported};
