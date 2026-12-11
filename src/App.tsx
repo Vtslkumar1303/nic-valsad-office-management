@@ -252,7 +252,8 @@ export default function App() {
             nextRevisions[name]=saved.revision;
             if(saved.revision>0 || saved.records.length>0) merged[name]=saved.records;
           });
-          // Public RFMS preview is always synthetic; never expose workbook or saved RFMS records.\n          merged["RFMS Query Management"]=rfmsDemoRecords;\n          setWorkbookSheets({});setRecords(merged);setRevisions(nextRevisions);
+          // Public RFMS preview is always synthetic; never expose workbook or saved RFMS records.
+          merged["RFMS Query Management"]=rfmsDemoRecords;\n          setWorkbookSheets({});setRecords(merged);setRevisions(nextRevisions);
           setSelectedSheet(Object.keys(sheets)[0]||"");setWorkbookLoading(false);
         }
       } catch(error){if(!cancelled){setWorkbookError(error instanceof Error?error.message:"Unable to load workbook");setWorkbookLoading(false);}}
